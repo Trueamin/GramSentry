@@ -1,0 +1,27 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Secrets & local bot config
+.env
+.env.*
+config.local.json
+config.json
+
+# Runtime database & exports
+*.db
+*.db-wal
+*.db-shm
+gramsentry-audit*.csv
+gramsentry-audit*.json
+gramsentry-demo.db*
+
+# OS & editor files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

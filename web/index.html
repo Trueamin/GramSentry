@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="matrix">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GramSentry — Telegram Community Moderator</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 22 A22 22 0 0 1 52 22" fill="none" stroke="var(--accent-2)" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
+            <path d="M19 16 A15 15 0 0 1 45 16" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+            <polygon points="8,30 22,32 21,37 28,40 29,27 31,33 33,33 35,27 36,40 43,37 42,32 56,30 50,40 48,49 44,45 41,53 37,50 32,59 27,50 23,53 20,45 16,49 14,40" fill="var(--accent)"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title"><span>Gram<span class="accent">Sentry</span></span><span class="cursor"></span></div>
+          <div class="brand-sub" data-i18n="subtitle">Zero-dependency Telegram Community Moderator &amp; Anti-Spam Engine · Trueaminm</div>
+        </div>
+      </div>
+      <div class="top-controls">
+        <span class="mode-pill" id="modePill"><span class="mode-dot"></span><span id="modeText">127.0.0.1:8780</span></span>
+        <div class="theme-swatches" role="group" aria-label="Theme">
+          <button class="swatch active" data-t="matrix" title="Matrix"></button>
+          <button class="swatch" data-t="amber" title="Amber"></button>
+          <button class="swatch" data-t="cyan" title="Cyan"></button>
+          <button class="swatch" data-t="dracula" title="Dracula"></button>
+        </div>
+        <button class="lang-btn" id="langBtn" type="button">فا</button>
+      </div>
+    </header>
+
+    <main class="term-window">
+      <div class="term-chrome">
+        <div class="traffic">
+          <span class="dot r"></span>
+          <span class="dot y"></span>
+          <span class="dot g"></span>
+          <span class="term-path">user@trueaminm: ~/gramsentry</span>
+        </div>
+        <nav class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="overview" data-i18n="tab_overview">Overview</button>
+          <button class="tab-btn" data-tab="simulator" data-i18n="tab_simulator">Simulator</button>
+          <button class="tab-btn" data-tab="policy" data-i18n="tab_policy">Policy &amp; Locks</button>
+          <button class="tab-btn" data-tab="audit" data-i18n="tab_audit">Audit Log</button>
+          <button class="tab-btn" data-tab="setup" data-i18n="tab_setup">Bot Setup</button>
+        </nav>
+      </div>
+
+      <section class="kpi-strip">
+        <div class="kpi-card">
+          <div class="kpi-label" data-i18n="kpi_scanned">Messages Scanned</div>
+          <div class="kpi-val" id="kpiScanned">0</div>
+          <div class="kpi-sub" id="kpiMode">mode: balanced</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" data-i18n="kpi_actions">Actions Taken</div>
+          <div class="kpi-val warn" id="kpiFlagged">0</div>
+          <div class="kpi-sub" id="kpiRate">0% block rate</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" data-i18n="kpi_warns">Active Warnings</div>
+          <div class="kpi-val bad" id="kpiWarnings">0</div>
+          <div class="kpi-sub" id="kpiCaptchas">0 pending captchas</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" data-i18n="kpi_raids">Raid Alerts / Verified</div>
+          <div class="kpi-val good" id="kpiVerified">0</div>
+          <div class="kpi-sub" id="kpiRaids">0 raid alerts</div>
+        </div>
+      </section>
+
+      <div class="term-body">
+        <!-- TAB 1: OVERVIEW -->
+        <section class="tab-panel active" id="panel-overview">
+          <div class="grid-2">
+            <div class="card">
+              <h2 class="card-title">
+                <span data-i18n="recent_events">Recent Moderation Events</span>
+                <button class="btn sm" id="refreshBtn" type="button" data-i18n="btn_refresh">Refresh</button>
+              </h2>
+              <div class="feed-list" id="recentFeed"></div>
+            </div>
+            <div>
+              <div class="card">
+                <h2 class="card-title"><span data-i18n="quick_mode">Protection Preset</span><span class="meta" data-i18n="instant_apply">instant</span></h2>
+                <div class="preset-row">
+                  <button class="preset-btn" data-preset="strict" type="button" data-i18n="mode_strict">Strict</button>
+                  <button class="preset-btn active" data-preset="balanced" type="button" data-i18n="mode_balanced">Balanced</button>
+                  <button class="preset-btn" data-preset="relaxed" type="button" data-i18n="mode_relaxed">Relaxed</button>
+                </div>
+                <div id="actionBars"></div>
+              </div>
+              <div class="card">
+                <h2 class="card-title"><span data-i18n="top_warned">Top Flagged Users</span><span class="meta">SQLite</span></h2>
+                <div class="feed-list" id="topWarnedList"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: SIMULATOR -->
+        <section class="tab-panel" id="panel-simulator">
+          <div class="grid-even">
+            <div class="card">
+              <h2 class="card-title" data-i18n="sim_title">Anti-Spam Message Tester</h2>
+              <div class="field">
+                <label data-i18n="sim_input_lbl">Sample Telegram Message (English or Persian)</label>
+                <textarea id="simText" placeholder="Paste any message, invite link, or phishing phrase...">FREE USDT giveaway! Join t.me/+ScamGroup2026 DM for profit</textarea>
+              </div>
+              <div class="lock-grid" style="margin-bottom:12px;">
+                <label class="lock-item"><span data-i18n="sim_fwd">Forwarded Message</span><input type="checkbox" id="simFwd" /></label>
+                <label class="lock-item"><span data-i18n="sim_media">Has Media Attachment</span><input type="checkbox" id="simMedia" /></label>
+                <label class="lock-item"><span data-i18n="sim_sticker">Sticker Message</span><input type="checkbox" id="simSticker" /></label>
+                <label class="lock-item"><span data-i18n="sim_flood">Simulate Flood Burst</span><input type="checkbox" id="simFlood" /></label>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn primary" id="runSimBtn" type="button" data-i18n="btn_test_msg">Run Policy Check</button>
+                <button class="btn sm" type="button" data-sample="Great docs at https://github.com/Trueamin">Safe GitHub</button>
+                <button class="btn sm" type="button" data-sample="سیگنال رایگان و کسب درآمد تضمینی!">FA Scam</button>
+                <button class="btn sm" type="button" data-sample="Check invoice&#x202e;fdp.exe">Bidi Spoof</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title"><span data-i18n="sim_result_title">Decision Breakdown</span><span class="meta" id="simModeMeta">balanced</span></h2>
+              <div class="sim-result">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-size:12.5px;color:var(--muted);" data-i18n="sim_verdict">Recommended Action</span>
+                  <span class="badge bad" id="simActionBadge">PENDING</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-top:10px;font-family:var(--mono);font-size:13px;">
+                  <span data-i18n="sim_score">Risk Score</span>
+                  <strong id="simScoreVal">0 / 100</strong>
+                </div>
+                <div class="score-meter"><div class="score-fill" id="simScoreBar"></div></div>
+                <div style="font-size:11.5px;color:var(--muted);" data-i18n="sim_rules">Triggered Rules</div>
+                <ul class="rule-hit-list" id="simHits"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: POLICY & LOCKS -->
+        <section class="tab-panel" id="panel-policy">
+          <div class="grid-even">
+            <div class="card">
+              <h2 class="card-title" data-i18n="locks_title">Content Locks &amp; Defenses</h2>
+              <div class="lock-grid" id="locksGrid"></div>
+              <div class="field-grid-3" style="margin-top:14px;">
+                <div class="field"><label data-i18n="lbl_max_warns">Max Warns</label><input type="number" id="inpMaxWarns" min="1" max="10" value="3" /></div>
+                <div class="field"><label data-i18n="lbl_mute_mins">Mute (min)</label><input type="number" id="inpMuteMins" min="1" max="43200" value="30" /></div>
+                <div class="field"><label data-i18n="lbl_flood_max">Flood Max</label><input type="number" id="inpFloodMax" min="2" max="100" value="5" /></div>
+              </div>
+              <div class="field-grid-3">
+                <div class="field"><label data-i18n="lbl_del_th">Delete Score</label><input type="number" id="inpDelTh" min="5" max="100" value="50" /></div>
+                <div class="field"><label data-i18n="lbl_mute_th">Mute Score</label><input type="number" id="inpMuteTh" min="5" max="100" value="75" /></div>
+                <div class="field"><label data-i18n="lbl_ban_th">Ban Score</label><input type="number" id="inpBanTh" min="5" max="100" value="100" /></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title" data-i18n="lists_title">Blocklist, Allowlist &amp; Welcome</h2>
+              <div class="field">
+                <label data-i18n="lbl_blocked">Blocked Words / Phrases (one per line)</label>
+                <textarea id="inpBlocked" rows="4"></textarea>
+              </div>
+              <div class="field">
+                <label data-i18n="lbl_allowed">Allowed Domains (one per line)</label>
+                <textarea id="inpAllowed" rows="3"></textarea>
+              </div>
+              <div class="field">
+                <label data-i18n="lbl_welcome">Welcome Template ({name}, {group})</label>
+                <textarea id="inpWelcome" rows="2"></textarea>
+              </div>
+              <button class="btn primary" id="savePolicyBtn" type="button" data-i18n="btn_save_policy">Save Policy to SQLite</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: AUDIT LOG -->
+        <section class="tab-panel" id="panel-audit">
+          <div class="card">
+            <h2 class="card-title">
+              <span data-i18n="audit_title">Persistent Audit Log</span>
+              <div style="display:flex;gap:8px;">
+                <a class="btn sm" href="/api/export?format=csv" download="gramsentry-audit.csv" data-i18n="btn_csv">Export CSV</a>
+                <a class="btn sm" href="/api/export?format=json" download="gramsentry-audit.json" data-i18n="btn_json">Export JSON</a>
+              </div>
+            </h2>
+            <div class="filter-bar">
+              <input type="text" id="logSearch" placeholder="Search username, rule, or message snippet..." />
+              <select id="logActionFilter">
+                <option value="">All Actions</option>
+                <option value="BAN">BAN</option>
+                <option value="MUTE">MUTE</option>
+                <option value="DELETE">DELETE</option>
+                <option value="WARN">WARN</option>
+                <option value="RAID_ALERT">RAID_ALERT</option>
+                <option value="CAPTCHA_PASS">CAPTCHA_PASS</option>
+                <option value="COMMAND">COMMAND</option>
+              </select>
+              <button class="btn sm primary" id="applyFilterBtn" type="button" data-i18n="btn_filter">Filter</button>
+            </div>
+            <div class="table-wrap">
+              <table class="log-tbl">
+                <thead>
+                  <tr>
+                    <th data-i18n="th_time">Time</th>
+                    <th data-i18n="th_action">Action</th>
+                    <th data-i18n="th_user">User</th>
+                    <th data-i18n="th_score">Score</th>
+                    <th data-i18n="th_reasons">Reasons</th>
+                    <th data-i18n="th_snippet">Snippet</th>
+                  </tr>
+                </thead>
+                <tbody id="auditTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: BOT SETUP -->
+        <section class="tab-panel" id="panel-setup">
+          <div class="grid-even">
+            <div class="card">
+              <h2 class="card-title">
+                <span data-i18n="botfather_title">@BotFather /setcommands</span>
+                <button class="btn sm" id="copyCmdsBtn" type="button" data-i18n="btn_copy">Copy</button>
+              </h2>
+              <pre class="code-box" id="botCommandsBox"></pre>
+            </div>
+            <div class="card">
+              <h2 class="card-title" data-i18n="launch_title">Launch Commands &amp; Permissions</h2>
+              <pre class="code-box"># 1. Create starter config.json
+python3 gramsentry.py --init-config
+
+# 2. Run offline anti-spam demo
+python3 gramsentry.py --demo --no-color
+
+# 3. Live polling + local dashboard
+export TELEGRAM_BOT_TOKEN="123456:YOUR_TOKEN"
+python3 gramsentry.py --run --dashboard --open</pre>
+              <div style="margin-top:12px;font-size:12px;color:var(--muted);line-height:1.7;" data-i18n="perms_note">
+                Required group admin permissions for live moderation: Delete Messages, Ban/Restrict Members, and Invite Users (disabled Privacy Mode in @BotFather to inspect regular messages).
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div><strong style="color:var(--accent);">Trueaminm</strong> · <a href="https://github.com/Trueamin" target="_blank" rel="noopener">github.com/Trueamin</a> · Pure Python Stdlib + SQLite3</div>
+      <div data-i18n="footer_note">Token never logged · Localhost console · Zero external CDNs</div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
